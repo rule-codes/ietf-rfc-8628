@@ -1,0 +1,167 @@
+import IETF_RFC_8628
+import Testing
+
+enum `IETF.RFC.8628 Tests` {}
+
+extension `IETF.RFC.8628 Tests` {
+    @Suite struct `RFC Example` {}
+    @Suite struct Unit {}
+    @Suite struct `Edge Case` {}
+}
+
+extension `IETF.RFC.8628 Tests` {
+
+    static let device = "GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS"
+
+    static let client = "1406020730"
+
+    static func response() throws -> IETF.RFC.`8628`.Authorization.Response {
+        try IETF.RFC.`8628`.Authorization.Response(
+            deviceCode: .init(device),
+            userCode: .init("WDJB-MJHT"),
+            verification: IETF.RFC.`3986`.URI("https://example.com/device"),
+            verificationComplete: IETF.RFC.`3986`.URI("https://example.com/device?user_code=WDJB-MJHT"),
+            expiresIn: .seconds(1800),
+            interval: .seconds(5)
+        )
+    }
+}
+
+extension `IETF.RFC.8628 Tests`.`RFC Example` {
+
+    @Test
+    func `section 3.1 request reads its client`() throws {
+        let request = try IETF.RFC.`8628`.Authorization.Request(body: "client_id=1406020730")
+        #expect(request.clientID?.rawValue == `IETF.RFC.8628 Tests`.client)
+        #expect(request.scope == nil)
+        #expect(request.body == "client_id=1406020730")
+    }
+
+    @Test
+    func `section 3.2 response reads every member`() throws {
+        let text = """
+            {"device_code":"GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS","user_code":"WDJB-MJHT",\
+            "verification_uri":"https://example.com/device",\
+            "verification_uri_complete":"https://example.com/device?user_code=WDJB-MJHT",\
+            "expires_in":1800,"interval":5}
+            """
+        let response = try IETF.RFC.`8628`.Authorization.Response(decoding: Array(text.utf8))
+        #expect(response == (try `IETF.RFC.8628 Tests`.response()))
+    }
+
+    @Test
+    func `section 3.4 token request writes the device code grant`() throws {
+        let request = try IETF.RFC.`8628`.Token.Request(
+            deviceCode: .init(`IETF.RFC.8628 Tests`.device),
+            clientID: .init(`IETF.RFC.8628 Tests`.client)
+        )
+        #expect(
+            request.body
+                == "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&device_code=GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS&client_id=1406020730"
+        )
+        #expect(try IETF.RFC.`8628`.Token.Request(body: request.body) == request)
+    }
+
+    @Test
+    func `section 3.5 names four error codes`() throws {
+        let codes = IETF.RFC.`8628`.Token.Error.Code.allCases.map(\.rawValue)
+        #expect(codes == ["authorization_pending", "slow_down", "access_denied", "expired_token"])
+        for code in IETF.RFC.`8628`.Token.Error.Code.allCases {
+            #expect(IETF.RFC.`8628`.Token.Error.Code(try code.error()) == code)
+        }
+    }
+}
+
+extension `IETF.RFC.8628 Tests`.Unit {
+
+    @Test
+    func `a response written and read back is equal`() throws {
+        let response = try `IETF.RFC.8628 Tests`.response()
+        #expect(try IETF.RFC.`8628`.Authorization.Response(decoding: response.encoded()) == response)
+    }
+
+    @Test
+    func `a response without an interval polls every five seconds`() throws {
+        let text = #"{"device_code":"a","user_code":"B","verification_uri":"https://example.com/device","expires_in":600}"#
+        let response = try IETF.RFC.`8628`.Authorization.Response(decoding: Array(text.utf8))
+        #expect(response.interval == .seconds(5))
+        #expect(response.verificationComplete == nil)
+    }
+
+    @Test
+    func `slow down adds five seconds and the other codes keep the interval`() {
+        #expect(IETF.RFC.`8628`.Token.Error.Code.slowDown.interval(after: .seconds(5)) == .seconds(10))
+        #expect(IETF.RFC.`8628`.Token.Error.Code.authorizationPending.interval(after: .seconds(5)) == .seconds(5))
+        #expect(IETF.RFC.`8628`.Token.Error.Code.accessDenied.isFinal)
+        #expect(IETF.RFC.`8628`.Token.Error.Code.expiredToken.isFinal)
+        #expect(!IETF.RFC.`8628`.Token.Error.Code.slowDown.isFinal)
+    }
+
+    @Test
+    func `a drawn user code is eight letters of the base-20 set, shown in two halves`() throws {
+        let code = try IETF.RFC.`8628`.User.Code(drawing: (0..<8).map { Byte(bitPattern: UInt8($0)) })
+        #expect(code.rawValue == "BCDF-GHJK")
+        #expect(code.normalized == "BCDFGHJK")
+    }
+
+    @Test
+    func `an entered user code matches whatever its case and punctuation`() throws {
+        let code = try IETF.RFC.`8628`.User.Code("WDJB-MJHT")
+        #expect(code.matches("wdjbmjht"))
+        #expect(code.matches("WDJB MJHT"))
+        #expect(code.matches("wdjb-mjht"))
+        #expect(!code.matches("WDJB-MJHX"))
+        #expect(!code.matches(""))
+    }
+
+    @Test
+    func `a token request with another grant is refused`() {
+        #expect(throws: IETF.RFC.`6749`.Error.self) {
+            try IETF.RFC.`8628`.Token.Request(body: "grant_type=authorization_code&device_code=a")
+        }
+    }
+}
+
+extension `IETF.RFC.8628 Tests`.`Edge Case` {
+
+    @Test
+    func `drawing skips bytes that would bias the alphabet and needs eight that do not`() throws {
+        let bytes: [UInt8] = [255, 240, 0, 1, 2, 3, 4, 5, 6, 7]
+        let code = try IETF.RFC.`8628`.User.Code(drawing: bytes.map(Byte.init(bitPattern:)))
+        #expect(code.rawValue == "BCDF-GHJK")
+        #expect(throws: IETF.RFC.`6749`.Error.self) {
+            try IETF.RFC.`8628`.User.Code(drawing: [240, 241, 0].map(Byte.init(bitPattern:)))
+        }
+    }
+
+    @Test
+    func `a response without expires_in, or with zero, is refused`() {
+        let missing = #"{"device_code":"a","user_code":"B","verification_uri":"https://example.com/device"}"#
+        #expect(throws: IETF.RFC.`6749`.Error.missingParameter("expires_in")) {
+            try IETF.RFC.`8628`.Authorization.Response(decoding: Array(missing.utf8))
+        }
+        let zero = #"{"device_code":"a","user_code":"B","verification_uri":"https://example.com/device","expires_in":0}"#
+        #expect(throws: IETF.RFC.`6749`.Error.self) {
+            try IETF.RFC.`8628`.Authorization.Response(decoding: Array(zero.utf8))
+        }
+    }
+
+    @Test
+    func `a repeated parameter is refused`() {
+        #expect(throws: IETF.RFC.`6749`.Error.repeatedParameter("client_id")) {
+            try IETF.RFC.`8628`.Authorization.Request(body: "client_id=a&client_id=b")
+        }
+        #expect(throws: IETF.RFC.`6749`.Error.repeatedParameter("device_code")) {
+            try IETF.RFC.`8628`.Token.Request(
+                deviceCode: .init("a"),
+                extensions: [.init(name: "device_code", value: "b")]
+            )
+        }
+    }
+
+    @Test
+    func `an empty device code or user code is refused`() {
+        #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`8628`.Device.Code("") }
+        #expect(throws: IETF.RFC.`6749`.Error.self) { try IETF.RFC.`8628`.User.Code("") }
+    }
+}
