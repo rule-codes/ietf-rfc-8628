@@ -66,7 +66,11 @@
                 Benchmark.consume(Self.authorizationRequest.body)
             }
             Self.record("IETF.RFC.8628.Authorization.Request.init(body:)", expected: 5) {
-                Benchmark.consume(try? IETF.RFC.`8628`.Authorization.Request(body: "client_id=1406020730&scope=read"))
+                do throws(IETF.RFC.`6749`.Error) {
+                    Benchmark.consume(try IETF.RFC.`8628`.Authorization.Request(body: "client_id=1406020730&scope=read"))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -76,7 +80,11 @@
                 "IETF.RFC.8628.Token.Request.init(deviceCode:clientID:extensions:)",
                 expected: 0
             ) {
-                Benchmark.consume(try? IETF.RFC.`8628`.Token.Request(deviceCode: Self.device))
+                do throws(IETF.RFC.`6749`.Error) {
+                    Benchmark.consume(try IETF.RFC.`8628`.Token.Request(deviceCode: Self.device))
+                } catch {
+                    Issue.record(error)
+                }
             }
             Self.record("IETF.RFC.8628.Token.Request.parameters", expected: 3) {
                 Benchmark.consume(Self.tokenRequest.parameters)
@@ -85,12 +93,16 @@
                 Benchmark.consume(Self.tokenRequest.body)
             }
             Self.record("IETF.RFC.8628.Token.Request.init(body:)", expected: 7) {
-                Benchmark.consume(
-                    try? IETF.RFC.`8628`.Token.Request(
-                        body:
-                            "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&device_code=GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS&client_id=1406020730"
+                do throws(IETF.RFC.`6749`.Error) {
+                    Benchmark.consume(
+                        try IETF.RFC.`8628`.Token.Request(
+                            body:
+                                "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&device_code=GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS&client_id=1406020730"
+                        )
                     )
-                )
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -100,14 +112,18 @@
                 "IETF.RFC.8628.Authorization.Response.init(device:user:verification:complete:expiresIn:interval:extensions:)",
                 expected: 0
             ) {
-                Benchmark.consume(
-                    try? IETF.RFC.`8628`.Authorization.Response(
-                        device: Self.device,
-                        user: Self.user,
-                        verification: Self.authorizationResponse.verification,
-                        expiresIn: .seconds(1800)
+                do throws(IETF.RFC.`6749`.Error) {
+                    Benchmark.consume(
+                        try IETF.RFC.`8628`.Authorization.Response(
+                            device: Self.device,
+                            user: Self.user,
+                            verification: Self.authorizationResponse.verification,
+                            expiresIn: .seconds(1800)
+                        )
                     )
-                )
+                } catch {
+                    Issue.record(error)
+                }
             }
             Self.record("IETF.RFC.8628.Authorization.Response.json", expected: 8) {
                 Benchmark.consume(Self.authorizationResponse.json)
@@ -116,7 +132,11 @@
                 Benchmark.consume(Self.authorizationResponse.encoded())
             }
             Self.record("IETF.RFC.8628.Authorization.Response.init(decoding:)", expected: 185) {
-                Benchmark.consume(try? IETF.RFC.`8628`.Authorization.Response(decoding: Self.authorizationBytes))
+                do throws(IETF.RFC.`6749`.Error) {
+                    Benchmark.consume(try IETF.RFC.`8628`.Authorization.Response(decoding: Self.authorizationBytes))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -133,7 +153,11 @@
         @Test
         func `hand counted user code`() {
             Self.record("IETF.RFC.8628.User.Code.init(drawing:)", expected: 8) {
-                Benchmark.consume(try? IETF.RFC.`8628`.User.Code(drawing: Self.drawn))
+                do throws(IETF.RFC.`6749`.Error) {
+                    Benchmark.consume(try IETF.RFC.`8628`.User.Code(drawing: Self.drawn))
+                } catch {
+                    Issue.record(error)
+                }
             }
             Self.record("IETF.RFC.8628.User.Code.normalized", expected: 0) {
                 Benchmark.consume(Self.user.normalized)
