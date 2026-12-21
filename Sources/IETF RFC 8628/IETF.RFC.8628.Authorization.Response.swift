@@ -6,13 +6,13 @@ extension IETF.RFC.`8628`.Authorization {
 
     public struct Response: Hashable, Sendable {
 
-        public let deviceCode: IETF.RFC.`8628`.Device.Code
+        public let device: IETF.RFC.`8628`.Device.Code
 
-        public let userCode: IETF.RFC.`8628`.User.Code
+        public let user: IETF.RFC.`8628`.User.Code
 
         public let verification: IETF.RFC.`3986`.URI
 
-        public let verificationComplete: IETF.RFC.`3986`.URI?
+        public let complete: IETF.RFC.`3986`.URI?
 
         public let expiresIn: Duration
 
@@ -21,10 +21,10 @@ extension IETF.RFC.`8628`.Authorization {
         public let extensions: IETF.RFC.`8259`.Object
 
         public init(
-            deviceCode: IETF.RFC.`8628`.Device.Code,
-            userCode: IETF.RFC.`8628`.User.Code,
+            device: IETF.RFC.`8628`.Device.Code,
+            user: IETF.RFC.`8628`.User.Code,
             verification: IETF.RFC.`3986`.URI,
-            verificationComplete: IETF.RFC.`3986`.URI? = nil,
+            complete: IETF.RFC.`3986`.URI? = nil,
             expiresIn: Duration,
             interval: Duration = Self.interval,
             extensions: IETF.RFC.`8259`.Object = [:]
@@ -34,10 +34,10 @@ extension IETF.RFC.`8628`.Authorization {
             }
             try IETF.RFC.`8628`.Grammar.seconds(expiresIn, parameter: "expires_in", allowsZero: false)
             try IETF.RFC.`8628`.Grammar.seconds(interval, parameter: "interval", allowsZero: true)
-            self.deviceCode = deviceCode
-            self.userCode = userCode
+            self.device = device
+            self.user = user
             self.verification = verification
-            self.verificationComplete = verificationComplete
+            self.complete = complete
             self.expiresIn = expiresIn
             self.interval = interval
             self.extensions = extensions
@@ -57,14 +57,14 @@ extension IETF.RFC.`8628`.Authorization.Response {
 
     public var json: IETF.RFC.`8259`.Object {
         var object: IETF.RFC.`8259`.Object = [
-            "device_code": deviceCode.json,
-            "user_code": userCode.json,
+            "device_code": device.json,
+            "user_code": user.json,
             "verification_uri": .string(verification.value),
             "expires_in": .number(IETF.RFC.`8259`.Number(Int(expiresIn.components.seconds))),
             "interval": .number(IETF.RFC.`8259`.Number(Int(interval.components.seconds))),
         ]
-        if let verificationComplete {
-            object["verification_uri_complete"] = .string(verificationComplete.value)
+        if let complete {
+            object["verification_uri_complete"] = .string(complete.value)
         }
         for (key, value) in extensions {
             object[key] = value
@@ -79,10 +79,10 @@ extension IETF.RFC.`8628`.Authorization.Response {
     public init(json object: IETF.RFC.`8259`.Object) throws(IETF.RFC.`6749`.Error) {
         guard let expiresIn = try Self.seconds(object, "expires_in") else { throw .missingParameter("expires_in") }
         try self.init(
-            deviceCode: IETF.RFC.`8628`.Device.Code(Self.required(object, "device_code")),
-            userCode: IETF.RFC.`8628`.User.Code(Self.required(object, "user_code")),
+            device: IETF.RFC.`8628`.Device.Code(Self.required(object, "device_code")),
+            user: IETF.RFC.`8628`.User.Code(Self.required(object, "user_code")),
             verification: IETF.RFC.`8628`.Grammar.uri(Self.required(object, "verification_uri"), parameter: "verification_uri"),
-            verificationComplete: Self.string(object, "verification_uri_complete").map { value throws(IETF.RFC.`6749`.Error) in
+            complete: Self.string(object, "verification_uri_complete").map { value throws(IETF.RFC.`6749`.Error) in
                 try IETF.RFC.`8628`.Grammar.uri(value, parameter: "verification_uri_complete")
             },
             expiresIn: expiresIn,

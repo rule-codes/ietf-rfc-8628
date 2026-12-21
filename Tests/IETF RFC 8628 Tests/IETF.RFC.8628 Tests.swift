@@ -17,10 +17,10 @@ extension `IETF.RFC.8628 Tests` {
 
     static func response() throws -> IETF.RFC.`8628`.Authorization.Response {
         try IETF.RFC.`8628`.Authorization.Response(
-            deviceCode: .init(device),
-            userCode: .init("WDJB-MJHT"),
+            device: .init(device),
+            user: .init("WDJB-MJHT"),
             verification: IETF.RFC.`3986`.URI("https://example.com/device"),
-            verificationComplete: IETF.RFC.`3986`.URI("https://example.com/device?user_code=WDJB-MJHT"),
+            complete: IETF.RFC.`3986`.URI("https://example.com/device?user_code=WDJB-MJHT"),
             expiresIn: .seconds(1800),
             interval: .seconds(5)
         )
@@ -85,7 +85,7 @@ extension `IETF.RFC.8628 Tests`.Unit {
         let text = #"{"device_code":"a","user_code":"B","verification_uri":"https://example.com/device","expires_in":600}"#
         let response = try IETF.RFC.`8628`.Authorization.Response(decoding: Array(text.utf8))
         #expect(response.interval == .seconds(5))
-        #expect(response.verificationComplete == nil)
+        #expect(response.complete == nil)
     }
 
     @Test

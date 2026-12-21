@@ -28,7 +28,7 @@ extension IETF.RFC.`8628`.Token {
 
 extension IETF.RFC.`8628`.Token.Request {
 
-    public static let grantType = "urn:ietf:params:oauth:grant-type:device_code"
+    public static let grant = "urn:ietf:params:oauth:grant-type:device_code"
 
     static let names: Set<String> = ["grant_type", "device_code", "client_id"]
 
@@ -36,7 +36,7 @@ extension IETF.RFC.`8628`.Token.Request {
 
     public var parameters: [IETF.RFC.`6749`.Parameter] {
         var parameters = [
-            IETF.RFC.`6749`.Parameter(name: "grant_type", value: Self.grantType),
+            IETF.RFC.`6749`.Parameter(name: "grant_type", value: Self.grant),
             deviceCode.parameter("device_code"),
         ]
         if let clientID {
@@ -51,9 +51,9 @@ extension IETF.RFC.`8628`.Token.Request {
 
     public init(body: String) throws(IETF.RFC.`6749`.Error) {
         let form = try IETF.RFC.`8628`.Form(decoding: body, defined: Self.names)
-        let grantType = try form.required("grant_type")
-        guard grantType == Self.grantType else {
-            throw .invalidParameter("grant_type", reason: "must be '\(Self.grantType)', found '\(grantType)'")
+        let grant = try form.required("grant_type")
+        guard grant == Self.grant else {
+            throw .invalidParameter("grant_type", reason: "must be '\(Self.grant)', found '\(grant)'")
         }
         try self.init(
             deviceCode: IETF.RFC.`8628`.Device.Code(form.required("device_code")),

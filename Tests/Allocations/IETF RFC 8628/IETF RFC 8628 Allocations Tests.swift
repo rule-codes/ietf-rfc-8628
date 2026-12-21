@@ -28,8 +28,8 @@
 
         // SAFETY: made once at first use and never mutated afterwards.
         nonisolated(unsafe) static let authorizationResponse = try! IETF.RFC.`8628`.Authorization.Response(
-            deviceCode: Self.device,
-            userCode: Self.user,
+            device: Self.device,
+            user: Self.user,
             verification: IETF.RFC.`3986`.URI("https://example.com/device"),
             expiresIn: .seconds(1800)
         )
@@ -83,13 +83,13 @@
         @Test
         func `hand counted authorization response`() {
             Self.record(
-                "IETF.RFC.8628.Authorization.Response.init(deviceCode:userCode:verification:verificationComplete:expiresIn:interval:extensions:)",
+                "IETF.RFC.8628.Authorization.Response.init(device:user:verification:complete:expiresIn:interval:extensions:)",
                 expected: 0
             ) {
                 Benchmark.consume(
                     try? IETF.RFC.`8628`.Authorization.Response(
-                        deviceCode: Self.device,
-                        userCode: Self.user,
+                        device: Self.device,
+                        user: Self.user,
                         verification: Self.authorizationResponse.verification,
                         expiresIn: .seconds(1800)
                     )
