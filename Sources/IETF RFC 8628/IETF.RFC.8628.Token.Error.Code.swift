@@ -1,9 +1,5 @@
 public import IETF_RFC_6749
 
-extension IETF.RFC.`8628`.Token {
-    @frozen public enum Error {}
-}
-
 extension IETF.RFC.`8628`.Token.Error {
 
     @frozen public enum Code: String, Hashable, Sendable, CaseIterable {
