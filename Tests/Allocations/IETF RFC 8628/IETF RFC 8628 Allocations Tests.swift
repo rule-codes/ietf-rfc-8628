@@ -9,30 +9,44 @@
 
     extension Allocations {
 
-        // SAFETY: made once at first use and never mutated afterwards.
-        nonisolated(unsafe) static let device = try! IETF.RFC.`8628`.Device.Code("GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS")
+        fileprivate static func made<Value, Failure: Swift.Error>(_ make: () throws(Failure) -> Value) -> Value {
+            do throws(Failure) {
+                return try make()
+            } catch {
+                preconditionFailure("the fixture is not valid: \(error)")
+            }
+        }
 
         // SAFETY: made once at first use and never mutated afterwards.
-        nonisolated(unsafe) static let user = try! IETF.RFC.`8628`.User.Code("WDJB-MJHT")
+        nonisolated(unsafe) static let device = made { try IETF.RFC.`8628`.Device.Code("GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS") }
 
         // SAFETY: made once at first use and never mutated afterwards.
-        nonisolated(unsafe) static let authorizationRequest = try! IETF.RFC.`8628`.Authorization.Request(
-            body: "client_id=1406020730&scope=read"
-        )
+        nonisolated(unsafe) static let user = made { try IETF.RFC.`8628`.User.Code("WDJB-MJHT") }
 
         // SAFETY: made once at first use and never mutated afterwards.
-        nonisolated(unsafe) static let tokenRequest = try! IETF.RFC.`8628`.Token.Request(
-            body:
-                "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&device_code=GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS&client_id=1406020730"
-        )
+        nonisolated(unsafe) static let authorizationRequest = made {
+            try IETF.RFC.`8628`.Authorization.Request(
+                body: "client_id=1406020730&scope=read"
+            )
+        }
 
         // SAFETY: made once at first use and never mutated afterwards.
-        nonisolated(unsafe) static let authorizationResponse = try! IETF.RFC.`8628`.Authorization.Response(
-            device: Self.device,
-            user: Self.user,
-            verification: IETF.RFC.`3986`.URI("https://example.com/device"),
-            expiresIn: .seconds(1800)
-        )
+        nonisolated(unsafe) static let tokenRequest = made {
+            try IETF.RFC.`8628`.Token.Request(
+                body:
+                    "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&device_code=GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS&client_id=1406020730"
+            )
+        }
+
+        // SAFETY: made once at first use and never mutated afterwards.
+        nonisolated(unsafe) static let authorizationResponse = made {
+            try IETF.RFC.`8628`.Authorization.Response(
+                device: Self.device,
+                user: Self.user,
+                verification: IETF.RFC.`3986`.URI("https://example.com/device"),
+                expiresIn: .seconds(1800)
+            )
+        }
 
         // SAFETY: made once at first use and never mutated afterwards.
         nonisolated(unsafe) static let authorizationBytes = Self.authorizationResponse.encoded()
@@ -41,7 +55,7 @@
         nonisolated(unsafe) static let drawn: [Byte] = (0..<8).map { Byte(bitPattern: UInt8($0)) }
 
         // SAFETY: made once at first use and never mutated afterwards.
-        nonisolated(unsafe) static let tokenError = try! IETF.RFC.`8628`.Token.Error.Code.slowDown.error()
+        nonisolated(unsafe) static let tokenError = made { try IETF.RFC.`8628`.Token.Error.Code.slowDown.error() }
 
         @Test
         func `hand counted authorization request`() {
