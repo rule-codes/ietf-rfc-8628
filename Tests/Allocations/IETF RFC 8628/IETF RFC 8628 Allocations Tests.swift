@@ -142,9 +142,6 @@
 
         @Test
         func `hand counted device code`() {
-            Self.record("IETF.RFC.8628.Device.Code.description", expected: 0) {
-                Benchmark.consume(Self.device.description)
-            }
             Self.record("IETF.RFC.8628.Device.Code.parameter(_:)", expected: 0) {
                 Benchmark.consume(Self.device.parameter("device_code"))
             }
@@ -164,9 +161,6 @@
             }
             Self.record("IETF.RFC.8628.User.Code.matches(_:)", expected: 0) {
                 Benchmark.consume(Self.user.matches("wdjb mjht"))
-            }
-            Self.record("IETF.RFC.8628.User.Code.description", expected: 0) {
-                Benchmark.consume(Self.user.description)
             }
         }
 

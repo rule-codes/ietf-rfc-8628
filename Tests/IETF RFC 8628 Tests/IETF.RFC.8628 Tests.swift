@@ -38,6 +38,12 @@ extension `IETF.RFC.8628 Tests`.`RFC Example` {
     }
 
     @Test
+    func `section 3.1 request reads its scope`() throws {
+        let request = try IETF.RFC.`8628`.Authorization.Request(body: "client_id=1406020730&scope=read")
+        #expect(request.scope?.description == "read")
+    }
+
+    @Test
     func `section 3.2 response reads every member`() throws {
         let text = """
             {"device_code":"GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS","user_code":"WDJB-MJHT",\

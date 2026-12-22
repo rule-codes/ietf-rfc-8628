@@ -14,10 +14,6 @@ extension IETF.RFC.`8628`.Device {
     }
 }
 
-extension IETF.RFC.`8628`.Device.Code: CustomStringConvertible {
-    public var description: String { rawValue }
-}
-
 extension IETF.RFC.`8628`.Device.Code {
 
     public func parameter(_ name: String) -> IETF.RFC.`6749`.Parameter {

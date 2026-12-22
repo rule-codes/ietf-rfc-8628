@@ -64,10 +64,6 @@ extension IETF.RFC.`8628`.User.Code {
     }
 }
 
-extension IETF.RFC.`8628`.User.Code: CustomStringConvertible {
-    public var description: String { rawValue }
-}
-
 extension IETF.RFC.`8628`.User.Code {
 
     var json: IETF.RFC.`8259`.Value {

@@ -2,7 +2,7 @@ public import IETF_RFC_6749
 
 extension IETF.RFC.`8628`.Token.Error {
 
-    @frozen public enum Code: String, Hashable, Sendable, CaseIterable {
+    @frozen public enum Code: String, Hashable, CaseIterable {
 
         case authorizationPending = "authorization_pending"
 
