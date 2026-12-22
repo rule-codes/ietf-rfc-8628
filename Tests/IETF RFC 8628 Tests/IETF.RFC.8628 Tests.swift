@@ -44,6 +44,12 @@ extension `IETF.RFC.8628 Tests`.`RFC Example` {
     }
 
     @Test
+    func `a user code prints as the server issued it`() throws {
+        let code = try IETF.RFC.`8628`.User.Code("WDJB-MJHT")
+        #expect(code.description == "WDJB-MJHT")
+    }
+
+    @Test
     func `section 3.2 response reads every member`() throws {
         let text = """
             {"device_code":"GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS","user_code":"WDJB-MJHT",\

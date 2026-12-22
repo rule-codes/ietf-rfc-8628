@@ -162,6 +162,9 @@
             Self.record("IETF.RFC.8628.User.Code.matches(_:)", expected: 0) {
                 Benchmark.consume(Self.user.matches("wdjb mjht"))
             }
+            Self.record("IETF.RFC.8628.User.Code.description", expected: 0) {
+                Benchmark.consume(Self.user.description)
+            }
         }
 
         @Test
