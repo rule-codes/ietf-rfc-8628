@@ -17,21 +17,20 @@ extension IETF.RFC.`8628`.User {
 
 extension IETF.RFC.`8628`.User.Code {
 
-    public static let alphabet: [Character] = Array("BCDFGHJKLMNPQRSTVWXZ")
+    public static let alphabet: [Character] = Array(letters)
 
-    static let letters: [UInt8] = Array("BCDFGHJKLMNPQRSTVWXZ".utf8)
+    static let letters = "BCDFGHJKLMNPQRSTVWXZ"
 
     public static let length = 8
 
     public init(drawing bytes: some Swift::Sequence<Byte>) throws(IETF.RFC.`6749`.Error) {
-        let alphabet = Self.alphabet
-        let limit = 256 - 256 % alphabet.count
+        let limit: UInt8 = 240
         let half = Self.length / 2
         var count = 0
         var drawn = ""
-        for byte in bytes where Int(byte.bitPattern) < limit {
-            if count == half { drawn.unicodeScalars.append("-") }
-            drawn.unicodeScalars.append(Unicode.Scalar(Self.letters[Int(byte.bitPattern) % alphabet.count]))
+        for byte in bytes where byte.bitPattern < limit {
+            if count == half { drawn.append("-") }
+            drawn.append(contentsOf: Self.letters.dropFirst(Int(byte.bitPattern % 20)).prefix(1))
             count += 1
             if count == Self.length { break }
         }
@@ -45,7 +44,7 @@ extension IETF.RFC.`8628`.User.Code {
         var kept = ""
         for byte in rawValue.utf8 {
             switch byte {
-            case 0x61...0x7A: kept.unicodeScalars.append(Unicode.Scalar(byte - 0x20))
+            case 0x61...0x7A: kept.unicodeScalars.append(Unicode.Scalar(byte & 0xDF))
             case 0x41...0x5A, 0x30...0x39: kept.unicodeScalars.append(Unicode.Scalar(byte))
             default: continue
             }

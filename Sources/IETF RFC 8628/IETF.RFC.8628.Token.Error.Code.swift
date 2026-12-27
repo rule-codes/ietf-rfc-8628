@@ -36,7 +36,9 @@ extension IETF.RFC.`8628`.Token.Error.Code {
 
     public static let slowing: Duration = .seconds(5)
 
-    public func interval(after interval: Duration) -> Duration {
-        self == .slowDown ? interval + Self.slowing : interval
+    public func interval(after interval: Duration) -> Duration? {
+        guard self == .slowDown else { return interval }
+        let (attoseconds, overflow) = interval.attoseconds.addingReportingOverflow(Self.slowing.attoseconds)
+        return overflow ? nil : Duration(attoseconds: attoseconds)
     }
 }

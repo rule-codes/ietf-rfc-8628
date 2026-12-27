@@ -60,8 +60,8 @@ extension IETF.RFC.`8628`.Authorization.Response {
             "device_code": device.json,
             "user_code": user.json,
             "verification_uri": .string(verification.value),
-            "expires_in": .number(IETF.RFC.`8259`.Number(Int(expiresIn.components.seconds))),
-            "interval": .number(IETF.RFC.`8259`.Number(Int(interval.components.seconds))),
+            "expires_in": .number(IETF.RFC.`8259`.Number(expiresIn.components.seconds)),
+            "interval": .number(IETF.RFC.`8259`.Number(interval.components.seconds)),
         ]
         if let complete {
             object["verification_uri_complete"] = .string(complete.value)

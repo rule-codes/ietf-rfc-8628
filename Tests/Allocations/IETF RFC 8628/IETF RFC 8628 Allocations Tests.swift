@@ -17,29 +17,24 @@
             }
         }
 
-        // SAFETY: made once at first use and never mutated afterwards.
-        nonisolated(unsafe) static let device = made { try IETF.RFC.`8628`.Device.Code("GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS") }
+        static let device = made { try IETF.RFC.`8628`.Device.Code("GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS") }
 
-        // SAFETY: made once at first use and never mutated afterwards.
-        nonisolated(unsafe) static let user = made { try IETF.RFC.`8628`.User.Code("WDJB-MJHT") }
+        static let user = made { try IETF.RFC.`8628`.User.Code("WDJB-MJHT") }
 
-        // SAFETY: made once at first use and never mutated afterwards.
-        nonisolated(unsafe) static let authorizationRequest = made {
+        static let authorizationRequest = made {
             try IETF.RFC.`8628`.Authorization.Request(
                 body: "client_id=1406020730&scope=read"
             )
         }
 
-        // SAFETY: made once at first use and never mutated afterwards.
-        nonisolated(unsafe) static let tokenRequest = made {
+        static let tokenRequest = made {
             try IETF.RFC.`8628`.Token.Request(
                 body:
                     "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&device_code=GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS&client_id=1406020730"
             )
         }
 
-        // SAFETY: made once at first use and never mutated afterwards.
-        nonisolated(unsafe) static let authorizationResponse = made {
+        static let authorizationResponse = made {
             try IETF.RFC.`8628`.Authorization.Response(
                 device: Self.device,
                 user: Self.user,
@@ -48,14 +43,11 @@
             )
         }
 
-        // SAFETY: made once at first use and never mutated afterwards.
-        nonisolated(unsafe) static let authorizationBytes = Self.authorizationResponse.encoded()
+        static let authorizationBytes = Self.authorizationResponse.encoded()
 
-        // SAFETY: made once at first use and never mutated afterwards.
-        nonisolated(unsafe) static let drawn: [Byte] = (0..<8).map { Byte(bitPattern: UInt8($0)) }
+        static let drawn: [Byte] = (0..<8).map { Byte(bitPattern: UInt8($0)) }
 
-        // SAFETY: made once at first use and never mutated afterwards.
-        nonisolated(unsafe) static let tokenError = made { try IETF.RFC.`8628`.Token.Error.Code.slowDown.error() }
+        static let tokenError = made { try IETF.RFC.`8628`.Token.Error.Code.slowDown.error() }
 
         @Test
         func `hand counted authorization request`() {

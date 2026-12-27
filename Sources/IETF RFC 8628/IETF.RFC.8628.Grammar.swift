@@ -17,10 +17,12 @@ extension IETF.RFC.`8628`.Grammar {
 
     static func seconds(_ duration: Duration, parameter: String, allowsZero: Bool) throws(IETF.RFC.`6749`.Error) {
         let positive = allowsZero ? duration >= .zero : duration > .zero
-        guard positive, duration.components.attoseconds == 0 else {
+        guard positive, duration <= .seconds(Int64.max), duration.attoseconds.isMultiple(of: 1_000_000_000_000_000_000) else {
             throw .invalidParameter(
                 parameter,
-                reason: allowsZero ? "must be a whole number of seconds, not negative" : "must be a whole number of seconds, more than zero"
+                reason: allowsZero
+                    ? "must be a whole number of seconds, not negative, that fits in 64 bits"
+                    : "must be a whole number of seconds, more than zero, that fits in 64 bits"
             )
         }
     }
