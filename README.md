@@ -1,15 +1,29 @@
 # ietf-rfc-8628
 
+An independent implementation of IETF RFC 8628. Not affiliated with, endorsed by or certified by the IETF.
+
 Use this package when a command line or another device signs a person in with the OAuth 2.0 device authorization grant, or when a server reads that grant's messages.
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-8628", branch: "main")`
 - `.product(name: "IETF RFC 8628", package: "ietf-rfc-8628")`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
+
+`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
