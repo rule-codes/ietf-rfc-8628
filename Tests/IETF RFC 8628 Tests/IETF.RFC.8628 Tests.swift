@@ -60,7 +60,7 @@ extension `IETF.RFC.8628 Tests`.`RFC Example` {
             "verification_uri_complete":"https://example.com/device?user_code=WDJB-MJHT",\
             "expires_in":1800,"interval":5}
             """
-        let response = try IETF.RFC.`8628`.Authorization.Response(decoding: Array(text.utf8))
+        let response = try IETF.RFC.`8628`.Authorization.Response(decoding: [Byte](utf8: text))
         #expect(response == (try `IETF.RFC.8628 Tests`.response()))
     }
 
@@ -98,7 +98,7 @@ extension `IETF.RFC.8628 Tests`.Unit {
     @Test
     func `a response without an interval polls every five seconds`() throws {
         let text = #"{"device_code":"a","user_code":"B","verification_uri":"https://example.com/device","expires_in":600}"#
-        let response = try IETF.RFC.`8628`.Authorization.Response(decoding: Array(text.utf8))
+        let response = try IETF.RFC.`8628`.Authorization.Response(decoding: [Byte](utf8: text))
         #expect(response.interval == .seconds(5))
         #expect(response.complete == nil)
     }
@@ -153,11 +153,11 @@ extension `IETF.RFC.8628 Tests`.`Edge Case` {
     func `a response without expires_in, or with zero, is refused`() {
         let missing = #"{"device_code":"a","user_code":"B","verification_uri":"https://example.com/device"}"#
         #expect(throws: IETF.RFC.`6749`.Error.missingParameter("expires_in")) {
-            try IETF.RFC.`8628`.Authorization.Response(decoding: Array(missing.utf8))
+            try IETF.RFC.`8628`.Authorization.Response(decoding: [Byte](utf8: missing))
         }
         let zero = #"{"device_code":"a","user_code":"B","verification_uri":"https://example.com/device","expires_in":0}"#
         #expect(throws: IETF.RFC.`6749`.Error.self) {
-            try IETF.RFC.`8628`.Authorization.Response(decoding: Array(zero.utf8))
+            try IETF.RFC.`8628`.Authorization.Response(decoding: [Byte](utf8: zero))
         }
     }
 
@@ -236,21 +236,21 @@ extension `IETF.RFC.8628 Tests`.`Edge Case` {
     ])
     func `a response names the member it cannot read`(text: String, name: String, reason: String) {
         #expect(throws: IETF.RFC.`6749`.Error.invalidParameter(name, reason: reason)) {
-            try IETF.RFC.`8628`.Authorization.Response(decoding: Array(text.utf8))
+            try IETF.RFC.`8628`.Authorization.Response(decoding: [Byte](utf8: text))
         }
     }
 
     @Test
     func `a response that is no JSON object, or misses a code, is refused`() {
         #expect(throws: IETF.RFC.`6749`.Error.notAnObject) {
-            try IETF.RFC.`8628`.Authorization.Response(decoding: Array("[]".utf8))
+            try IETF.RFC.`8628`.Authorization.Response(decoding: [Byte](utf8: "[]"))
         }
         #expect(throws: IETF.RFC.`6749`.Error.self) {
-            try IETF.RFC.`8628`.Authorization.Response(decoding: Array("{".utf8))
+            try IETF.RFC.`8628`.Authorization.Response(decoding: [Byte](utf8: "{"))
         }
         let null = #"{"device_code":null,"user_code":"B","verification_uri":"https://a.example","expires_in":9}"#
         #expect(throws: IETF.RFC.`6749`.Error.missingParameter("device_code")) {
-            try IETF.RFC.`8628`.Authorization.Response(decoding: Array(null.utf8))
+            try IETF.RFC.`8628`.Authorization.Response(decoding: [Byte](utf8: null))
         }
     }
 
@@ -260,7 +260,7 @@ extension `IETF.RFC.8628 Tests`.`Edge Case` {
             {"device_code":"a","user_code":"B","verification_uri":"https://a.example",\
             "expires_in":9,"interval":null,"verification_uri_complete":null,"message":"hi"}
             """
-        let response = try IETF.RFC.`8628`.Authorization.Response(decoding: Array(text.utf8))
+        let response = try IETF.RFC.`8628`.Authorization.Response(decoding: [Byte](utf8: text))
         #expect(response.extensions == ["message": .string("hi")])
         #expect(response.interval == .seconds(5))
         #expect(response.complete == nil)

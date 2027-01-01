@@ -72,7 +72,7 @@ extension IETF.RFC.`8628`.Authorization.Response {
         return object
     }
 
-    public func encoded() -> [UInt8] {
+    public func encoded() -> [Byte] {
         IETF.RFC.`8259`.Encode.encode(.object(json))
     }
 
@@ -91,10 +91,10 @@ extension IETF.RFC.`8628`.Authorization.Response {
         )
     }
 
-    public init(decoding bytes: some Swift::Sequence<UInt8>) throws(IETF.RFC.`6749`.Error) {
+    public init(decoding bytes: some Swift::Sequence<Byte>) throws(IETF.RFC.`6749`.Error) {
         let value: IETF.RFC.`8259`.Value
         do throws(IETF.RFC.`8259`.Error) {
-            value = try IETF.RFC.`8259`.Decode.parse(bytes.map { Byte(bitPattern: $0) })
+            value = try IETF.RFC.`8259`.Decode.parse(Array(bytes))
         } catch {
             throw .invalidJSON(error)
         }
