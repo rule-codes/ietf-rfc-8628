@@ -142,10 +142,10 @@ extension `IETF.RFC.8628 Tests`.`Edge Case` {
     @Test
     func `drawing skips bytes that would bias the alphabet and needs eight that do not`() throws {
         let bytes: [UInt8] = [255, 240, 0, 1, 2, 3, 4, 5, 6, 7]
-        let code = try IETF.RFC.`8628`.User.Code(drawing: bytes.map(Byte.init(bitPattern:)))
+        let code = try IETF.RFC.`8628`.User.Code(drawing: [Byte](bitPatterns: bytes))
         #expect(code.rawValue == "BCDF-GHJK")
         #expect(throws: IETF.RFC.`6749`.Error.self) {
-            try IETF.RFC.`8628`.User.Code(drawing: [240, 241, 0].map(Byte.init(bitPattern:)))
+            try IETF.RFC.`8628`.User.Code(drawing: [Byte](bitPatterns: [240, 241, 0]))
         }
     }
 
